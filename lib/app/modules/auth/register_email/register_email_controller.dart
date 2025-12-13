@@ -195,13 +195,29 @@ class RegisterEmailController extends GetxController {
       print('📦 Registration response - Success: ${response.success}, Message: ${response.message}');
 
       if (response.success) {
+        // Check if backend returned OTP in dev mode
+        String? devOtp;
+        if (response.data != null && response.data is Map) {
+          final data = response.data as Map<String, dynamic>;
+          devOtp = data['otp']?.toString();
+          if (devOtp != null) {
+            print('🔑 DEV MODE - OTP received from backend: $devOtp');
+          }
+        }
+        
+        // Show success message with OTP if available
+        String successMessage = response.message;
+        if (devOtp != null) {
+          successMessage = 'Registration successful! Your OTP: $devOtp';
+        }
+        
         Get.snackbar(
           'Success',
-          response.message,
+          successMessage,
           snackPosition: SnackPosition.BOTTOM,
           backgroundColor: Colors.green,
           colorText: Colors.white,
-          duration: const Duration(seconds: 3),
+          duration: Duration(seconds: devOtp != null ? 10 : 3),
         );
 
         print('✅ Registration successful! Navigating to OTP screen...');
@@ -210,7 +226,10 @@ class RegisterEmailController extends GetxController {
         await Future.delayed(const Duration(milliseconds: 500)); // Small delay for snackbar
         Get.toNamed(
           AppRoutes.otpVerification,
-          arguments: {'email': emailController.text.trim()},
+          arguments: {
+            'email': emailController.text.trim(),
+            if (devOtp != null) 'devOtp': devOtp, // Pass OTP if available
+          },
         );
         
         print('🔄 Navigation command sent to OTP screen');

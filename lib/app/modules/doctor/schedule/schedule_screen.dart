@@ -15,49 +15,23 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
   String _selectedDay = 'All';
   final List<String> _daysOfWeek = ['All', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
-  // Mock schedule data
-  final Map<String, Map<String, dynamic>> _schedule = {
+  // Schedule data - fetch from backend
+  final Map<String, Map<String, dynamic>> _schedule = {};
+
+  @override
+  void initState() {
+    super.initState();
+    // TODO: Fetch schedule from backend API
+    // _fetchScheduleFromBackend();
+  }
+
+  // Future<void> _fetchScheduleFromBackend() async {
+  //   // Call GET /api/Doctor/schedule
+  //   // Update _schedule with response data
+  // }
+
+  Map<String, Map<String, dynamic>> get _mockSchedulePlaceholder => {
     'Monday': {
-      'available': true,
-      'startTime': '09:00 AM',
-      'endTime': '05:00 PM',
-      'breakStart': '01:00 PM',
-      'breakEnd': '02:00 PM',
-      'slotDuration': 30,
-      'maxPatients': 16,
-      'bookedSlots': 12,
-    },
-    'Tuesday': {
-      'available': true,
-      'startTime': '09:00 AM',
-      'endTime': '05:00 PM',
-      'breakStart': '01:00 PM',
-      'breakEnd': '02:00 PM',
-      'slotDuration': 30,
-      'maxPatients': 16,
-      'bookedSlots': 10,
-    },
-    'Wednesday': {
-      'available': true,
-      'startTime': '09:00 AM',
-      'endTime': '05:00 PM',
-      'breakStart': '01:00 PM',
-      'breakEnd': '02:00 PM',
-      'slotDuration': 30,
-      'maxPatients': 16,
-      'bookedSlots': 14,
-    },
-    'Thursday': {
-      'available': true,
-      'startTime': '09:00 AM',
-      'endTime': '05:00 PM',
-      'breakStart': '01:00 PM',
-      'breakEnd': '02:00 PM',
-      'slotDuration': 30,
-      'maxPatients': 16,
-      'bookedSlots': 8,
-    },
-    'Friday': {
       'available': true,
       'startTime': '09:00 AM',
       'endTime': '01:00 PM',
@@ -224,6 +198,28 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
   }
 
   Widget _buildScheduleList() {
+    // If no schedule data, show empty state
+    if (_schedule.isEmpty) {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.calendar_today, size: 64, color: Colors.grey[400]),
+            const SizedBox(height: 16),
+            Text(
+              'No Schedule Set',
+              style: TextStyle(fontSize: 18, color: Colors.grey[600], fontWeight: FontWeight.w600),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Click the button below to set your availability',
+              style: TextStyle(fontSize: 14, color: Colors.grey[500]),
+            ),
+          ],
+        ),
+      );
+    }
+
     final days = _selectedDay == 'All'
         ? _schedule.keys.toList()
         : [_selectedDay];
@@ -233,7 +229,8 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
       itemCount: days.length,
       itemBuilder: (context, index) {
         final day = days[index];
-        final schedule = _schedule[day]!;
+        final schedule = _schedule[day];
+        if (schedule == null) return const SizedBox.shrink();
         return _buildScheduleCard(day, schedule);
       },
     );

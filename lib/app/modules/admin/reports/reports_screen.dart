@@ -153,19 +153,16 @@ class _ReportsScreenState extends State<ReportsScreen> {
     String csv = 'Report Name,Type,Generated Date\n';
     csv += '$reportName,$reportType,${DateFormat('yyyy-MM-dd').format(reportDate)}\n\n';
     
-    // Add mock data based on report type
+    // TODO: Fetch real data from backend based on report type
+    // Call appropriate API endpoint (GET /api/Admin/reports/{type})
+    // Format the real data into CSV instead of using mock data
+    
     if (reportType == 'Appointments') {
       csv += 'Date,Patient,Doctor,Status,Time\n';
-      csv += '2024-12-01,Ali Ahmed,Dr. Sarah Ahmed,Completed,09:00 AM\n';
-      csv += '2024-12-01,Fatima Noor,Dr. Ahmed Khan,Completed,10:30 AM\n';
-      csv += '2024-12-01,Hassan Ali,Dr. Fatima Noor,Cancelled,02:00 PM\n';
-      csv += '2024-12-01,Sarah Khan,Dr. Hassan Ali,Scheduled,03:30 PM\n';
+      // TODO: Add real appointment data from backend
     } else if (reportType == 'Users') {
       csv += 'Name,Email,Role,Status,Registration Date\n';
-      csv += 'Ali Ahmed,ali@buitms.edu.pk,Student,Active,2024-09-01\n';
-      csv += 'Dr. Sarah Ahmed,sarah@buitms.edu.pk,Doctor,Active,2024-08-15\n';
-      csv += 'Prof. Khan,khan@buitms.edu.pk,Faculty,Active,2024-07-20\n';
-      csv += 'Admin User,admin@buitms.edu.pk,Admin,Active,2024-06-01\n';
+      // TODO: Add real user data from backend
     } else if (reportType == 'Doctors') {
       csv += 'Name,Specialization,Patients,Rating,Status\n';
       csv += 'Dr. Sarah Ahmed,General Physician,45,4.8,Active\n';

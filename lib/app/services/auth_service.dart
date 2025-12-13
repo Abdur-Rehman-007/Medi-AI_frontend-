@@ -1,7 +1,6 @@
 import 'package:get/get.dart';
 import '../data/models/user.dart';
 import '../data/models/api_response.dart';
-import '../../config/app_config.dart';
 import 'api_service.dart';
 import 'storage_service.dart';
 
@@ -39,16 +38,15 @@ class AuthService extends GetxService {
     String? address,
   }) async {
     final requestData = {
-      'email': email,
-      'password': password,
-      'fullName': name,
-      'role': role,
-      'department': department,
-      'registrationNumber': cmsId,
-      'phoneNumber': phoneNumber,
-      'dateOfBirth': dateOfBirth,
-      'gender': gender,
-      'address': address,
+      'Email': email,
+      'Password': password,
+      'FullName': name,  // Backend C# property uses FullName (no space)
+      'Role': role,
+      'Department': department,
+      'RegistrationNumber': cmsId,
+      'PhoneNumber': phoneNumber,
+      'DateOfBirth': dateOfBirth,
+      'Gender': gender,
     };
     
     print('📤 Sending registration data to backend:');
@@ -73,7 +71,7 @@ class AuthService extends GetxService {
   Future<ApiResponse<dynamic>> sendOtp(String email) async {
     return await _apiService.post(
       '/Auth/send-otp',
-      data: {'email': email},
+      data: {'Email': email},
     );
   }
 
@@ -85,8 +83,8 @@ class AuthService extends GetxService {
     final response = await _apiService.post<Map<String, dynamic>>(
       '/Auth/verify-otp',
       data: {
-        'email': email,
-        'otp': otp,
+        'Email': email,
+        'Otp': otp,
       },
       fromJson: (json) => json as Map<String, dynamic>,
     );
@@ -103,26 +101,12 @@ class AuthService extends GetxService {
     required String email,
     required String password,
   }) async {
-    // Check if using real backend or mock data
-    if (!AppConfig.useRealBackend) {
-      // Mock authentication for testing
-      final mockResponse = _getMockLoginResponse(email, password);
-      if (mockResponse != null) {
-        await _saveAuthData(mockResponse);
-        return ApiResponse(
-          success: true,
-          message: 'Login successful',
-          data: mockResponse,
-        );
-      }
-    }
-
     // Real API call to backend
     final response = await _apiService.post<Map<String, dynamic>>(
       '/Auth/login',
       data: {
-        'email': email,
-        'password': password,
+        'Email': email,
+        'Password': password,
       },
       fromJson: (json) => json as Map<String, dynamic>,
     );
@@ -132,59 +116,6 @@ class AuthService extends GetxService {
     }
 
     return response;
-  }
-
-  // Mock login for testing (remove when backend is ready)
-  Map<String, dynamic>? _getMockLoginResponse(String email, String password) {
-    final testAccounts = {
-      'student@buitms.edu.pk': {
-        'password': '123456',
-        'role': 'Student',
-        'name': 'Ahmed Ali',
-        'department': 'Computer Science',
-        'cmsId': '12345',
-      },
-      'faculty@buitms.edu.pk': {
-        'password': '123456',
-        'role': 'Faculty',
-        'name': 'Dr. Sarah Khan',
-        'department': 'Software Engineering',
-        'cmsId': '23456',
-      },
-      'doctor@buitms.edu.pk': {
-        'password': '123456',
-        'role': 'Doctor',
-        'name': 'Dr. Hassan Mahmood',
-        'department': 'General Medicine',
-        'cmsId': '34567',
-      },
-      'admin@buitms.edu.pk': {
-        'password': '123456',
-        'role': 'Admin',
-        'name': 'Admin User',
-        'department': 'Administration',
-        'cmsId': '45678',
-      },
-    };
-
-    final account = testAccounts[email.toLowerCase()];
-    if (account != null && account['password'] == password) {
-      return {
-        'accessToken': 'mock_token_${DateTime.now().millisecondsSinceEpoch}',
-        'refreshToken': 'mock_refresh_token',
-        'user': {
-          'id': email.split('@')[0],
-          'email': email,
-          'name': account['name'],
-          'role': account['role'],
-          'department': account['department'],
-          'emailVerified': true,
-          'phone': '+92 300 1234567',
-          'cmsId': account['cmsId'],
-        },
-      };
-    }
-    return null;
   }
 
   // Save auth data

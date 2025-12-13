@@ -16,69 +16,20 @@ class _PatientsScreenState extends State<PatientsScreen> {
   String _searchQuery = '';
   String _filterStatus = 'All';
   
-  // Mock patients data
-  final List<Map<String, dynamic>> _allPatients = [
-    {
-      'id': 'P001',
-      'name': 'Ali Ahmed',
-      'cmsId': 'ST-2021-001',
-      'age': 22,
-      'gender': 'Male',
-      'phone': '+92 300 1234567',
-      'email': 'ali@buitms.edu.pk',
-      'lastVisit': DateTime.now().subtract(const Duration(days: 5)),
-      'totalVisits': 8,
-      'status': 'Active',
-      'bloodGroup': 'O+',
-      'medicalHistory': ['Hypertension', 'Allergic to Penicillin'],
-      'nextAppointment': DateTime.now().add(const Duration(days: 3)),
-    },
-    {
-      'id': 'P002',
-      'name': 'Fatima Noor',
-      'cmsId': 'ST-2021-045',
-      'age': 21,
-      'gender': 'Female',
-      'phone': '+92 301 9876543',
-      'email': 'fatima@buitms.edu.pk',
-      'lastVisit': DateTime.now().subtract(const Duration(days: 12)),
-      'totalVisits': 5,
-      'status': 'Active',
-      'bloodGroup': 'A+',
-      'medicalHistory': ['Asthma'],
-      'nextAppointment': null,
-    },
-    {
-      'id': 'P003',
-      'name': 'Hassan Mahmood',
-      'cmsId': 'FC-2019-034',
-      'age': 35,
-      'gender': 'Male',
-      'phone': '+92 333 5555555',
-      'email': 'hassan@buitms.edu.pk',
-      'lastVisit': DateTime.now().subtract(const Duration(days: 30)),
-      'totalVisits': 12,
-      'status': 'Active',
-      'bloodGroup': 'B+',
-      'medicalHistory': ['Diabetes Type 2', 'High Cholesterol'],
-      'nextAppointment': DateTime.now().add(const Duration(days: 7)),
-    },
-    {
-      'id': 'P004',
-      'name': 'Sarah Khan',
-      'cmsId': 'ST-2022-078',
-      'age': 20,
-      'gender': 'Female',
-      'phone': '+92 321 7777777',
-      'email': 'sarah@buitms.edu.pk',
-      'lastVisit': DateTime.now().subtract(const Duration(days: 90)),
-      'totalVisits': 3,
-      'status': 'Inactive',
-      'bloodGroup': 'AB+',
-      'medicalHistory': ['No known conditions'],
-      'nextAppointment': null,
-    },
-  ];
+  // Patients data - fetch from backend
+  final List<Map<String, dynamic>> _allPatients = [];
+
+  @override
+  void initState() {
+    super.initState();
+    // TODO: Fetch patients from backend API
+    // _fetchPatientsFromBackend();
+  }
+
+  // Future<void> _fetchPatientsFromBackend() async {
+  //   // Call GET /api/Doctor/patients
+  //   // Update _allPatients with response data
+  // }
 
   List<Map<String, dynamic>> get _filteredPatients {
     return _allPatients.where((patient) {

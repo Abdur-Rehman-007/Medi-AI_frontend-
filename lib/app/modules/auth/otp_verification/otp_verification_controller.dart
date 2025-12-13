@@ -35,6 +35,30 @@ class OtpVerificationController extends GetxController {
     super.onInit();
     // Get email from arguments
     email.value = Get.arguments?['email'] ?? '';
+    
+    // Check if OTP was passed in dev mode
+    final devOtp = Get.arguments?['devOtp']?.toString();
+    if (devOtp != null && devOtp.length == 6) {
+      print('🔑 Auto-filling OTP in dev mode: $devOtp');
+      // Auto-fill OTP fields
+      otp1Controller.text = devOtp[0];
+      otp2Controller.text = devOtp[1];
+      otp3Controller.text = devOtp[2];
+      otp4Controller.text = devOtp[3];
+      otp5Controller.text = devOtp[4];
+      otp6Controller.text = devOtp[5];
+      
+      // Show snackbar with OTP
+      Get.snackbar(
+        'Development Mode',
+        'OTP auto-filled: $devOtp',
+        snackPosition: SnackPosition.TOP,
+        backgroundColor: Colors.orange,
+        colorText: Colors.white,
+        duration: const Duration(seconds: 5),
+      );
+    }
+    
     startResendTimer();
   }
 
@@ -105,14 +129,34 @@ class OtpVerificationController extends GetxController {
         
         Get.snackbar(
           'Success',
-          'Email verified successfully!',
+          'Email verified successfully! Welcome!',
           snackPosition: SnackPosition.BOTTOM,
           backgroundColor: Colors.green,
           colorText: Colors.white,
+          duration: const Duration(seconds: 2),
         );
 
-        // Navigate to login or dashboard
-        Get.offAllNamed(AppRoutes.login);
+        // User is now authenticated - navigate to role-based dashboard
+        await Future.delayed(const Duration(milliseconds: 500));
+        
+        final user = _authService.currentUser.value;
+        if (user != null) {
+          if (user.isStudent) {
+            Get.offAllNamed(AppRoutes.studentDashboard);
+          } else if (user.isFaculty) {
+            Get.offAllNamed(AppRoutes.facultyDashboard);
+          } else if (user.isDoctor) {
+            Get.offAllNamed(AppRoutes.doctorDashboard);
+          } else if (user.isAdmin) {
+            Get.offAllNamed(AppRoutes.adminDashboard);
+          } else {
+            // Default fallback
+            Get.offAllNamed(AppRoutes.studentDashboard);
+          }
+        } else {
+          // Fallback if user data not loaded
+          Get.offAllNamed(AppRoutes.login);
+        }
       } else {
         isLoading.value = false;
         Get.snackbar(

@@ -29,5 +29,5 @@ class AppConfig {
   static const String fcmTopicDoctors = 'doctors';
   
   // Backend Integration Status
-  static const bool useRealBackend = true; // Set to false for mock data
+  static const bool useRealBackend = true; // Always use real backend
 }

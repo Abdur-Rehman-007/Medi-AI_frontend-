@@ -80,13 +80,44 @@ class LoginController extends GetxController {
           }
         }
       } else {
-        Get.snackbar(
-          'Error',
-          response.message,
-          snackPosition: SnackPosition.BOTTOM,
-          backgroundColor: Colors.red,
-          colorText: Colors.white,
-        );
+        // Check if error is due to unverified email
+        if (response.message.toLowerCase().contains('verify') || 
+            response.message.toLowerCase().contains('verification') ||
+            response.message.toLowerCase().contains('not verified')) {
+          Get.dialog(
+            AlertDialog(
+              title: const Text('Email Not Verified'),
+              content: const Text(
+                'Your email is not verified yet. Would you like to verify it now? We will send a new OTP to your email.',
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Get.back(),
+                  child: const Text('Cancel'),
+                ),
+                ElevatedButton(
+                  onPressed: () {
+                    Get.back();
+                    // Navigate to OTP screen with email
+                    Get.toNamed(
+                      AppRoutes.otpVerification,
+                      arguments: {'email': emailController.text.trim()},
+                    );
+                  },
+                  child: const Text('Verify Now'),
+                ),
+              ],
+            ),
+          );
+        } else {
+          Get.snackbar(
+            'Error',
+            response.message,
+            snackPosition: SnackPosition.BOTTOM,
+            backgroundColor: Colors.red,
+            colorText: Colors.white,
+          );
+        }
       }
     } catch (e) {
       Get.snackbar(
